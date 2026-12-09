@@ -17,17 +17,14 @@ export const vencimientoDe = (mes: Date) =>
     new Date(Date.UTC(mes.getUTCFullYear(), mes.getUTCMonth(), DIA_VENCIMIENTO));
 
 // Si el socio se da de alta después del vencimiento, su primera cuota es la del mes siguiente.
-export const primerMesAdeudado = (fechaAlta: Date) => {
-    const alta = hoy(fechaAlta);
-    const mesAlta = primerDiaDelMesActual(fechaAlta);
-    return alta.getUTCDate() > DIA_VENCIMIENTO ? sumarMeses(mesAlta, 1) : mesAlta;
-};
+export const primerMesAdeudado = (fechaAlta: Date) =>
+    sumarMeses(fechaAlta, fechaAlta.getUTCDate() > DIA_VENCIMIENTO ? 1 : 0);
 
 type SocioConCuotas = { fechaAlta: Date; fechaBaja?: Date | null; cuotas: { mesAnio: Date }[] };
 
 // Meses sin pagar desde el primer mes adeudado hasta el mes actual (o el de la baja).
 export function mesesImpagos({ fechaAlta, fechaBaja, cuotas }: SocioConCuotas, ahora: Date = new Date()) {
-    const hasta = primerDiaDelMesActual(fechaBaja && fechaBaja < ahora ? fechaBaja : ahora);
+    const hasta = fechaBaja && fechaBaja < ahora ? sumarMeses(fechaBaja, 0) : primerDiaDelMesActual(ahora);
     const pagados = new Set(cuotas.map((c) => c.mesAnio.getTime()));
     const impagos: Date[] = [];
     for (let mes = primerMesAdeudado(fechaAlta); mes <= hasta; mes = sumarMeses(mes, 1)) {
@@ -74,6 +71,10 @@ export const cuotaService = {
 
         if (mesAnio.getTime() > mesActual.getTime()) {
             throw new HttpError(400, 'No se puede cobrar un mes futuro');
+        }
+
+        if (mesAnio.getTime() < primerMesAdeudado(socio.fechaAlta).getTime()) {
+            throw new HttpError(400, 'No se puede cobrar un mes anterior a la primera cuota del socio');
         }
 
         const existente = await cuotaRepository.findByMes(socioId, mesAnio);

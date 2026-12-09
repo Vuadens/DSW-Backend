@@ -33,7 +33,10 @@ export async function createSocio({ email, ...data }: CreateSocioInput) {
   await validarPlanExistente(data.planId);
   if (data.fechaBaja) validarFechaBaja(data.fechaBaja, data.fechaAlta ?? new Date());
   const cuenta = await nuevaCuenta(email, data.dni, Rol.SOCIO);
-  return await socioRepository.create(data, data.fechaBaja ? { ...cuenta, activo: false } : cuenta);
+  return await socioRepository.create(
+    { ...data, fechaAlta: data.fechaAlta ?? hoy() },
+    data.fechaBaja ? { ...cuenta, activo: false } : cuenta
+  );
 }
 
 const validarPlanExistente = async (planId: number) => {
