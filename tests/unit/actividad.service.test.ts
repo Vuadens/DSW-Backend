@@ -3,7 +3,6 @@ import * as PlanRepository from '../../src/repositories/plan.repository';
 import { actividadService } from '../../src/services/actividad.service';
 import { HttpError } from '../../src/utils/http-error';
 
-// Los repositorios se reemplazan por mocks: el test no usa la base de datos.
 jest.mock('../../src/repositories/actividad.repository');
 jest.mock('../../src/repositories/plan.repository');
 const repo = jest.mocked(actividadRepository);
