@@ -32,6 +32,7 @@ export const authenticate = async (req: Request, _res: Response, next: NextFunct
         // Sin cuenta, el token es de un usuario que ya no existe (por ejemplo, tras recrear la base).
         if (!cuenta) return next(new HttpError(401, 'Token inválido o vencido'));
         if (!cuenta.activo) return next(new HttpError(401, 'La cuenta está desactivada'));
+        user = {...user, rol: cuenta.rol, personaId: cuenta.personaId};
     } catch (error) {
         return next(error);
     }
