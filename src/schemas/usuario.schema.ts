@@ -19,5 +19,9 @@ export const updateUsuarioSchema = z.object({
     activo: z.boolean().optional(),
 });
 
+export const usuarioIdSchema = z.object({
+    id: z.coerce.number().int().positive('El id debe ser un entero positivo'),
+});
+
 export type CreateUsuarioInput = z.infer<typeof createUsuarioSchema>;
 export type UpdateUsuarioInput = z.infer<typeof updateUsuarioSchema>;
