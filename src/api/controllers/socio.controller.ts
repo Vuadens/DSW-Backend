@@ -1,13 +1,10 @@
 import { NextFunction, Request, Response } from "express";
 import * as socioService from "../../services/socio.service";
+import { SocioFiltros } from "../../schemas/socio.schema";
 
 export async function getSocios(req: Request, res: Response, next: NextFunction) {
     try {
-        const planId = req.query.planId ? Number(req.query.planId) : undefined;
-
-        if (req.query.planId && isNaN(planId!)) {
-            return res.status(400).json({ error: "El planId debe ser un número" });
-        }
+        const { planId } = req.query as SocioFiltros;
 
         const socios = planId
             ? await socioService.getSociosByPlan(planId, req.user!)

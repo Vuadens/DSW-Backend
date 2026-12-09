@@ -11,12 +11,12 @@ import {
   reactivarSocio,
   cambiarPlan
 } from "../controllers/socio.controller";
-import { validate } from "../middlewares/validate.middleware";
-import { bajaSocioSchema, cambioDePlanSchema, createSocioSchema, updateSocioSchema } from "../../schemas/socio.schema";
+import { validate, validateQuery } from "../middlewares/validate.middleware";
+import { bajaSocioSchema, cambioDePlanSchema, createSocioSchema, socioFiltrosSchema, updateSocioSchema } from "../../schemas/socio.schema";
 
 export const socioRouter = Router();
 
-socioRouter.get("/", authorize(Rol.ADMINISTRADOR, Rol.PROFESOR, Rol.SOCIO), getSocios);
+socioRouter.get("/", authorize(Rol.ADMINISTRADOR, Rol.PROFESOR, Rol.SOCIO), validateQuery(socioFiltrosSchema), getSocios);
 socioRouter.get("/:id", authorize(Rol.ADMINISTRADOR, Rol.PROFESOR, Rol.SOCIO), getSocioById);
 socioRouter.post("/", authorize(Rol.ADMINISTRADOR), validate(createSocioSchema), createSocio);
 socioRouter.patch("/:id", authorize(Rol.ADMINISTRADOR), validate(updateSocioSchema), updateSocio);

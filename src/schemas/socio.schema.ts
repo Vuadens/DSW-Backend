@@ -36,5 +36,10 @@ export const socioIdSchema = z.object({
   id: z.coerce.number().int().positive('El id debe ser un entero positivo'),
 });
 
+export const socioFiltrosSchema = z.object({
+  planId: z.coerce.number().int().positive('El planId debe ser un entero positivo').optional(),
+});
+
 export type CreateSocioInput = z.infer<typeof createSocioSchema>;
 export type UpdateSocioInput = z.infer<typeof updateSocioSchema>;
+export type SocioFiltros = z.infer<typeof socioFiltrosSchema>;
