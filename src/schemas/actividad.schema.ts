@@ -11,5 +11,9 @@ export const createActividadSchema = z.object({
 
 export const updateActividadSchema = createActividadSchema.partial();
 
+export const actividadIdSchema = z.object({
+  id: z.coerce.number().int().positive('El id debe ser un entero positivo'),
+});
+
 export type CreateActividadInput = z.infer<typeof createActividadSchema>;
 export type UpdateActividadInput = z.infer<typeof updateActividadSchema>;

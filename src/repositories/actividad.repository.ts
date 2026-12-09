@@ -8,11 +8,11 @@ const conPlanes = (planes?: number[]) =>
   planes !== undefined ? { planes: { set: planes.map((idPlan) => ({ idPlan })) } } : {};
 
 export const actividadRepository = {
-  findAll: () => prisma.actividad.findMany({ include: incluir }),
+  buscarTodos: () => prisma.actividad.findMany({ include: incluir }),
 
-  findById: (id: number) => prisma.actividad.findUnique({ where: { id }, include: incluir }),
+  buscarPorId: (id: number) => prisma.actividad.findUnique({ where: { id }, include: incluir }),
 
-  findByNombre: (nombre: string, excludeId?: number) =>
+  buscarPorNombre: (nombre: string, excludeId?: number) =>
       prisma.actividad.findFirst({
         where: {
           nombre: { equals: nombre },
@@ -20,14 +20,14 @@ export const actividadRepository = {
         },
       }),
 
-  create: ({ planes, ...data }: CreateActividadInput) =>
+  crear: ({ planes, ...data }: CreateActividadInput) =>
       prisma.actividad.create({
         data: { ...data, ...(planes ? { planes: { connect: planes.map((idPlan) => ({ idPlan })) } } : {}) },
         include: incluir,
       }),
 
-  update: (id: number, { planes, ...data }: Partial<CreateActividadInput>) =>
+  actualizar: (id: number, { planes, ...data }: Partial<CreateActividadInput>) =>
       prisma.actividad.update({ where: { id }, data: { ...data, ...conPlanes(planes) }, include: incluir }),
 
-  remove: (id: number) => prisma.actividad.delete({ where: { id } }),
+  eliminar: (id: number) => prisma.actividad.delete({ where: { id } }),
 };

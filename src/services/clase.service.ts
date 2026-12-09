@@ -93,7 +93,7 @@ const validarReglas = async (data: CrearClaseData, idClaseActual?: number) => {
     throw new HttpError(400, 'La hora de fin debe ser posterior a la hora de inicio');
   }
 
-  const actividad = await ActividadRepository.actividadRepository.findById(data.idActividad);
+  const actividad = await ActividadRepository.actividadRepository.buscarPorId(data.idActividad);
   if (!actividad) {
     throw new HttpError(400, 'La actividad indicada no existe');
   }

@@ -14,156 +14,156 @@ const actividadBasica = {
   cupoMaximo: 20,
 };
 
-describe('actividadService.create', () => {
+describe('actividadService.crear', () => {
   it('crea la actividad con el nombre sin espacios de más', async () => {
-    repo.findByNombre.mockResolvedValue(null);
-    repo.create.mockResolvedValue({ id: 1, ...actividadBasica } as never);
+    repo.buscarPorNombre.mockResolvedValue(null);
+    repo.crear.mockResolvedValue({ id: 1, ...actividadBasica } as never);
 
-    const creada = await actividadService.create({ ...actividadBasica, nombre: '  Funcional  ' });
+    const creada = await actividadService.crear({ ...actividadBasica, nombre: '  Funcional  ' });
 
-    expect(repo.findByNombre).toHaveBeenCalledWith('Funcional');
-    expect(repo.create).toHaveBeenCalledWith(actividadBasica);
+    expect(repo.buscarPorNombre).toHaveBeenCalledWith('Funcional');
+    expect(repo.crear).toHaveBeenCalledWith(actividadBasica);
     expect(creada).toMatchObject({ id: 1, nombre: 'Funcional' });
   });
 
   it('rechaza con 409 un nombre que ya existe y no crea nada', async () => {
-    repo.findByNombre.mockResolvedValue({ id: 4, nombre: 'Funcional' } as never);
+    repo.buscarPorNombre.mockResolvedValue({ id: 4, nombre: 'Funcional' } as never);
 
-    const intento = actividadService.create(actividadBasica);
+    const intento = actividadService.crear(actividadBasica);
 
     await expect(intento).rejects.toThrow(HttpError);
     await expect(intento).rejects.toMatchObject({ status: 409 });
-    expect(repo.create).not.toHaveBeenCalled();
+    expect(repo.crear).not.toHaveBeenCalled();
   });
 
   it('acepta un cupo máximo de 500', async () => {
-    repo.findByNombre.mockResolvedValue(null);
+    repo.buscarPorNombre.mockResolvedValue(null);
 
-    await actividadService.create({ ...actividadBasica, cupoMaximo: 500 });
+    await actividadService.crear({ ...actividadBasica, cupoMaximo: 500 });
 
-    expect(repo.create).toHaveBeenCalledWith(expect.objectContaining({ cupoMaximo: 500 }));
+    expect(repo.crear).toHaveBeenCalledWith(expect.objectContaining({ cupoMaximo: 500 }));
   });
 
   it('rechaza con 400 un cupo máximo mayor a 500 y no crea nada', async () => {
-    repo.findByNombre.mockResolvedValue(null);
+    repo.buscarPorNombre.mockResolvedValue(null);
 
-    const intento = actividadService.create({ ...actividadBasica, cupoMaximo: 501 });
+    const intento = actividadService.crear({ ...actividadBasica, cupoMaximo: 501 });
 
     await expect(intento).rejects.toMatchObject({ status: 400 });
-    expect(repo.create).not.toHaveBeenCalled();
+    expect(repo.crear).not.toHaveBeenCalled();
   });
 
   it('rechaza con 400 si alguno de los planes no existe y no crea nada', async () => {
-    repo.findByNombre.mockResolvedValue(null);
+    repo.buscarPorNombre.mockResolvedValue(null);
     planRepo.contarPlanesPorIds.mockResolvedValue(1);
 
-    const intento = actividadService.create({ ...actividadBasica, planes: [1, 2] });
+    const intento = actividadService.crear({ ...actividadBasica, planes: [1, 2] });
 
     await expect(intento).rejects.toMatchObject({ status: 400 });
     expect(planRepo.contarPlanesPorIds).toHaveBeenCalledWith([1, 2]);
-    expect(repo.create).not.toHaveBeenCalled();
+    expect(repo.crear).not.toHaveBeenCalled();
   });
 
   it('cuenta una sola vez los planes repetidos', async () => {
-    repo.findByNombre.mockResolvedValue(null);
+    repo.buscarPorNombre.mockResolvedValue(null);
     planRepo.contarPlanesPorIds.mockResolvedValue(1);
 
-    await actividadService.create({ ...actividadBasica, planes: [3, 3] });
+    await actividadService.crear({ ...actividadBasica, planes: [3, 3] });
 
-    expect(repo.create).toHaveBeenCalledWith(expect.objectContaining({ planes: [3, 3] }));
+    expect(repo.crear).toHaveBeenCalledWith(expect.objectContaining({ planes: [3, 3] }));
   });
 
   it('no consulta los planes si no se indica ninguno', async () => {
-    repo.findByNombre.mockResolvedValue(null);
+    repo.buscarPorNombre.mockResolvedValue(null);
 
-    await actividadService.create({ ...actividadBasica, planes: [] });
+    await actividadService.crear({ ...actividadBasica, planes: [] });
 
     expect(planRepo.contarPlanesPorIds).not.toHaveBeenCalled();
-    expect(repo.create).toHaveBeenCalled();
+    expect(repo.crear).toHaveBeenCalled();
   });
 });
 
-describe('actividadService.update', () => {
+describe('actividadService.actualizar', () => {
   it('rechaza con 404 una actividad que no existe y no actualiza nada', async () => {
-    repo.findById.mockResolvedValue(null);
+    repo.buscarPorId.mockResolvedValue(null);
 
-    const intento = actividadService.update(9, { cupoMaximo: 30 });
+    const intento = actividadService.actualizar(9, { cupoMaximo: 30 });
 
     await expect(intento).rejects.toMatchObject({ status: 404 });
-    expect(repo.update).not.toHaveBeenCalled();
+    expect(repo.actualizar).not.toHaveBeenCalled();
   });
 
   it('permite guardar la actividad con su mismo nombre', async () => {
-    repo.findById.mockResolvedValue({ id: 3, ...actividadBasica } as never);
-    repo.findByNombre.mockResolvedValue(null);
+    repo.buscarPorId.mockResolvedValue({ id: 3, ...actividadBasica } as never);
+    repo.buscarPorNombre.mockResolvedValue(null);
 
-    await actividadService.update(3, { nombre: ' Funcional ' });
+    await actividadService.actualizar(3, { nombre: ' Funcional ' });
 
-    expect(repo.findByNombre).toHaveBeenCalledWith('Funcional', 3);
-    expect(repo.update).toHaveBeenCalledWith(3, { nombre: 'Funcional' });
+    expect(repo.buscarPorNombre).toHaveBeenCalledWith('Funcional', 3);
+    expect(repo.actualizar).toHaveBeenCalledWith(3, { nombre: 'Funcional' });
   });
 
   it('rechaza con 409 un nombre que ya usa otra actividad', async () => {
-    repo.findById.mockResolvedValue({ id: 3, ...actividadBasica } as never);
-    repo.findByNombre.mockResolvedValue({ id: 8, nombre: 'Yoga' } as never);
+    repo.buscarPorId.mockResolvedValue({ id: 3, ...actividadBasica } as never);
+    repo.buscarPorNombre.mockResolvedValue({ id: 8, nombre: 'Yoga' } as never);
 
-    const intento = actividadService.update(3, { nombre: 'Yoga' });
+    const intento = actividadService.actualizar(3, { nombre: 'Yoga' });
 
     await expect(intento).rejects.toMatchObject({ status: 409 });
-    expect(repo.update).not.toHaveBeenCalled();
+    expect(repo.actualizar).not.toHaveBeenCalled();
   });
 
   it('rechaza con 400 un cupo máximo mayor a 500 y no actualiza nada', async () => {
-    repo.findById.mockResolvedValue({ id: 3, ...actividadBasica } as never);
+    repo.buscarPorId.mockResolvedValue({ id: 3, ...actividadBasica } as never);
 
-    const intento = actividadService.update(3, { cupoMaximo: 501 });
+    const intento = actividadService.actualizar(3, { cupoMaximo: 501 });
 
     await expect(intento).rejects.toMatchObject({ status: 400 });
-    expect(repo.update).not.toHaveBeenCalled();
+    expect(repo.actualizar).not.toHaveBeenCalled();
   });
 
   it('no consulta el nombre si no se está cambiando', async () => {
-    repo.findById.mockResolvedValue({ id: 3, ...actividadBasica } as never);
+    repo.buscarPorId.mockResolvedValue({ id: 3, ...actividadBasica } as never);
 
-    await actividadService.update(3, { cupoMaximo: 30 });
+    await actividadService.actualizar(3, { cupoMaximo: 30 });
 
-    expect(repo.findByNombre).not.toHaveBeenCalled();
-    expect(repo.update).toHaveBeenCalledWith(3, { cupoMaximo: 30 });
+    expect(repo.buscarPorNombre).not.toHaveBeenCalled();
+    expect(repo.actualizar).toHaveBeenCalledWith(3, { cupoMaximo: 30 });
   });
 });
 
-describe('actividadService.getById', () => {
+describe('actividadService.obtener', () => {
   it('devuelve la actividad cuando existe', async () => {
-    repo.findById.mockResolvedValue({ id: 3, ...actividadBasica } as never);
+    repo.buscarPorId.mockResolvedValue({ id: 3, ...actividadBasica } as never);
 
-    const actividad = await actividadService.getById(3);
+    const actividad = await actividadService.obtener(3);
 
-    expect(repo.findById).toHaveBeenCalledWith(3);
+    expect(repo.buscarPorId).toHaveBeenCalledWith(3);
     expect(actividad).toMatchObject({ id: 3, nombre: 'Funcional' });
   });
 
   it('rechaza con 404 una actividad que no existe', async () => {
-    repo.findById.mockResolvedValue(null);
+    repo.buscarPorId.mockResolvedValue(null);
 
-    await expect(actividadService.getById(9)).rejects.toMatchObject({ status: 404 });
+    await expect(actividadService.obtener(9)).rejects.toMatchObject({ status: 404 });
   });
 });
 
-describe('actividadService.remove', () => {
+describe('actividadService.eliminar', () => {
   it('borra la actividad cuando existe', async () => {
-    repo.findById.mockResolvedValue({ id: 3, ...actividadBasica } as never);
+    repo.buscarPorId.mockResolvedValue({ id: 3, ...actividadBasica } as never);
 
-    await actividadService.remove(3);
+    await actividadService.eliminar(3);
 
-    expect(repo.remove).toHaveBeenCalledWith(3);
+    expect(repo.eliminar).toHaveBeenCalledWith(3);
   });
 
   it('rechaza con 404 una actividad que no existe y no borra nada', async () => {
-    repo.findById.mockResolvedValue(null);
+    repo.buscarPorId.mockResolvedValue(null);
 
-    const intento = actividadService.remove(9);
+    const intento = actividadService.eliminar(9);
 
     await expect(intento).rejects.toMatchObject({ status: 404 });
-    expect(repo.remove).not.toHaveBeenCalled();
+    expect(repo.eliminar).not.toHaveBeenCalled();
   });
 });
