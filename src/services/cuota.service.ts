@@ -56,10 +56,10 @@ export function estadoDeCuotas(socio: SocioConCuotas, ahora: Date = new Date()) 
 export const cuotaService = {
     // El administrador ve todas las cuotas; el socio, solo las propias.
     listar: (actor: Actor) =>
-        cuotaRepository.findAll(actor.rol === Rol.SOCIO ? actor.personaId : undefined),
+        cuotaRepository.buscarTodos(actor.rol === Rol.SOCIO ? actor.personaId : undefined),
 
     registrarCobro: async ({ socioId, mes }: RegistrarCobroInput) => {
-        const socio = await cuotaRepository.findSocioConPlan(socioId);
+        const socio = await cuotaRepository.buscarSocioConPlan(socioId);
 
         if (!socio) {
             throw new HttpError(404, 'Socio no encontrado');
@@ -76,12 +76,12 @@ export const cuotaService = {
             throw new HttpError(400, 'No se puede cobrar un mes futuro');
         }
 
-        const existente = await cuotaRepository.findByMes(socioId, mesAnio);
+        const existente = await cuotaRepository.buscarPorMes(socioId, mesAnio);
         if (existente) {
             throw new HttpError(409, 'La cuota de ese mes ya fue cobrada');
         }
 
-        return cuotaRepository.create({
+        return cuotaRepository.crear({
             socioId,
             mesAnio,
             valor: socio.plan.precio,
