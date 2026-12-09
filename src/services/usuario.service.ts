@@ -30,21 +30,21 @@ const duplicateError = (error: unknown) => {
 };
 
 export const usuarioService = {
-    getAll: () => usuarioRepository.findAll(),
+    listar: () => usuarioRepository.buscarTodos(),
 
-    getById: async (idUsuario: number) => {
-        const usuario = await usuarioRepository.findById(idUsuario);
+    obtener: async (idUsuario: number) => {
+        const usuario = await usuarioRepository.buscarPorId(idUsuario);
         if (!usuario) throw new HttpError(404, 'Usuario no encontrado');
         return usuario;
     },
 
-    create: async (data: CreateUsuarioInput) => {
-        const existente = await usuarioRepository.findByEmail(data.email);
+    crear: async (data: CreateUsuarioInput) => {
+        const existente = await usuarioRepository.buscarPorEmail(data.email);
         if (existente) throw new HttpError(409, 'Ya existe un usuario con ese email');
         const persona = await validarPersona(data.personaId, data.rol);
 
         try {
-            return await usuarioRepository.create({
+            return await usuarioRepository.crear({
                 ...(await nuevaCuenta(data.email, persona.dni, data.rol)),
                 usuario: data.usuario,
                 persona: {connect: {idPersona: data.personaId}},
@@ -54,8 +54,8 @@ export const usuarioService = {
         }
     },
 
-    update: async (idUsuario: number, data: UpdateUsuarioInput, actorId: number) => {
-        const actual = await usuarioService.getById(idUsuario);
+    actualizar: async (idUsuario: number, data: UpdateUsuarioInput, actorId: number) => {
+        const actual = await usuarioService.obtener(idUsuario);
         if (actorId === idUsuario && actual.rol === Rol.ADMINISTRADOR && data.activo === false) {
             throw new HttpError(400, 'Un administrador no puede desactivarse a sí mismo');
         }
@@ -73,17 +73,17 @@ export const usuarioService = {
         };
 
         try {
-            return await usuarioRepository.update(idUsuario, updateData);
+            return await usuarioRepository.actualizar(idUsuario, updateData);
         } catch (error) {
             return duplicateError(error);
         }
     },
 
-    remove: async (idUsuario: number, actorId: number) => {
-        const actual = await usuarioService.getById(idUsuario);
+    eliminar: async (idUsuario: number, actorId: number) => {
+        const actual = await usuarioService.obtener(idUsuario);
         if (actorId === idUsuario && actual.rol === Rol.ADMINISTRADOR) {
             throw new HttpError(400, 'Un administrador no puede eliminarse a sí mismo');
         }
-        await usuarioRepository.remove(idUsuario);
+        await usuarioRepository.eliminar(idUsuario);
     },
 };

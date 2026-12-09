@@ -2,25 +2,25 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 
 export const cuotaRepository = {
-  findAll: (socioId?: number) =>
+  buscarTodos: (socioId?: number) =>
     prisma.cuota.findMany({
       where: { socioId },
       orderBy: { mesAnio: 'desc' },
     }),
 
-  findSocioConPlan: (idSocio: number) =>
+  buscarSocioConPlan: (idSocio: number) =>
     prisma.socio.findUnique({
       where: { idPersona: idSocio },
       include: { plan: true },
     }),
 
-  findByMes: (socioId: number, mesAnio: Date) =>
+  buscarPorMes: (socioId: number, mesAnio: Date) =>
     prisma.cuota.findUnique({
       where: {
         socioId_mesAnio: { socioId, mesAnio },
       },
     }),
 
-  create: (data: { socioId: number; mesAnio: Date; valor: Prisma.Decimal }) =>
+  crear: (data: { socioId: number; mesAnio: Date; valor: Prisma.Decimal }) =>
     prisma.cuota.create({ data }),
 };

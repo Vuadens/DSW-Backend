@@ -12,7 +12,7 @@ export const validarDniUnico = async (dni: string, idPersonaActual?: number) => 
 };
 
 export const validarEmailUnico = async (email: string, idPersonaActual?: number) => {
-  const existente = await usuarioRepository.findByEmail(email);
+  const existente = await usuarioRepository.buscarPorEmail(email);
   if (existente && existente.personaId !== idPersonaActual) {
     throw new HttpError(409, 'Ya existe un usuario con ese email');
   }

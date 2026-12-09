@@ -14,30 +14,30 @@ const publicSelect = {
 } satisfies Prisma.UsuarioSelect;
 
 export const usuarioRepository = {
-    findAll: () => prisma.usuario.findMany({select: publicSelect}),
+    buscarTodos: () => prisma.usuario.findMany({select: publicSelect}),
 
-    findById: (idUsuario: number) =>
+    buscarPorId: (idUsuario: number) =>
         prisma.usuario.findUnique({where: {idUsuario}, select: publicSelect}),
 
-    findConPassword: (idUsuario: number) =>
+    buscarConPassword: (idUsuario: number) =>
         prisma.usuario.findUnique({
             where: {idUsuario},
             select: {...publicSelect, passwordHash: true},
         }),
 
-    findByEmail: (email: string) =>
+    buscarPorEmail: (email: string) =>
         prisma.usuario.findUnique({
             where: {email},
             select: {...publicSelect, passwordHash: true},
         }),
 
-    findByDni: (dni: string) =>
+    buscarPorDni: (dni: string) =>
         prisma.usuario.findFirst({
             where: {persona: {dni}},
             select: {...publicSelect, passwordHash: true},
         }),
 
-    findPerfil: (idUsuario: number) =>
+    buscarPerfil: (idUsuario: number) =>
         prisma.usuario.findUnique({
             where: {idUsuario},
             select: {
@@ -46,10 +46,10 @@ export const usuarioRepository = {
             },
         }),
 
-    create: (data: Prisma.UsuarioCreateInput) =>
+    crear: (data: Prisma.UsuarioCreateInput) =>
         prisma.usuario.create({data, select: publicSelect}),
 
-    update: (idUsuario: number, data: Prisma.UsuarioUpdateInput) =>
+    actualizar: (idUsuario: number, data: Prisma.UsuarioUpdateInput) =>
         prisma.usuario.update({where: {idUsuario}, data, select: publicSelect}),
 
     // Actualiza el email de la cuenta de la persona; si no tiene cuenta, se la crea.
@@ -60,5 +60,5 @@ export const usuarioRepository = {
             create: {...cuenta, persona: {connect: {idPersona: personaId}}},
         }),
 
-    remove: (idUsuario: number) => prisma.usuario.delete({where: {idUsuario}}),
+    eliminar: (idUsuario: number) => prisma.usuario.delete({where: {idUsuario}}),
 };

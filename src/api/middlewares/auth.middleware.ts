@@ -28,7 +28,7 @@ export const authenticate = async (req: Request, _res: Response, next: NextFunct
     // Una cuenta desactivada (por ejemplo, un socio dado de baja) pierde el acceso
     // en el momento, aunque su token todavía no haya vencido.
     try {
-        const cuenta = await usuarioRepository.findById(user.id);
+        const cuenta = await usuarioRepository.buscarPorId(user.id);
         // Sin cuenta, el token es de un usuario que ya no existe (por ejemplo, tras recrear la base).
         if (!cuenta) return next(new HttpError(401, 'Token inválido o vencido'));
         if (!cuenta.activo) return next(new HttpError(401, 'La cuenta está desactivada'));
