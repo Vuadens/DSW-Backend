@@ -232,7 +232,7 @@ Armamos un seed para que el sistema no arranque vacío. Se puede repetir sin dup
 
 - Crea el administrador inicial (`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_DNI`) o le reemplaza el email provisorio.
 - Precarga los 21 turnos de trabajo: mañana (07–13), tarde (13–19) y noche (19–23) para cada día de la semana.
-- Si la base no tiene planes, carga planes, actividades, clases, profesores con sus turnos, socios, cuotas del mes e inscripciones.
+- Si la base no tiene planes, carga planes, actividades, materiales, clases, profesores con sus turnos, socios, cuotas del mes e inscripciones.
 
 Las cuentas usan la contraseña `DEMO_PASSWORD`, y se puede ingresar con email o DNI:
 
@@ -324,6 +324,8 @@ Roles: **A** administrador, **P** profesor, **S** socio. Público significa que 
 | `GET` | `/turnos/:id/profesores` | A, P | Profesores del turno |
 | `POST` | `/turnos/:id/profesores` | A | Asignar un profesor |
 | `DELETE` | `/turnos/:id/profesores/:idProfesor` | A | Desasignar un profesor |
+| `GET` | `/materiales` `/materiales/:id` | A | Listar y consultar |
+| `POST` `PATCH` `DELETE` | `/materiales` `/materiales/:id` | A | Crear, modificar y eliminar |
 
 ### Inscripciones y cuotas
 
@@ -371,6 +373,11 @@ Estas son las reglas que definimos para cada operación. Las valida la API, sin 
 - Un profesor no puede dictar dos clases superpuestas.
 - No se puede asignar una clase ni un turno a un profesor dado de baja.
 - El cupo no puede quedar por debajo de los inscriptos de una fecha próxima.
+
+**Materiales**
+
+- No puede haber dos materiales con la misma descripción.
+- El stock es un número entero y no puede ser negativo.
 
 **Cuotas**
 
@@ -454,7 +461,6 @@ Están en el diagrama, en gris, y por ahora solo existen en el modo demo del fro
 - **DetalleCuota** (`concepto`, `subtotal`, `monto`) y su relación con `Cuota` (1..* — 1).
 - **Maquina** (`idMaquina`, `nombre`, `descripcion`, `tipo`, `estado`) y **Mantenimiento**
   (`fechaInicio`, `fechaFinEsperada`, `fechaFinReal`, `descripcion`).
-- **Material** (`idMaterial`, `descripcion`, `stock`).
 - `Actividad.tipo`.
 
 #### Lo que el código tiene y el diagrama omite

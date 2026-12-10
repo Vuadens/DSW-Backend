@@ -59,6 +59,11 @@ erDiagram
     int cupoMaximo "INT, NOT NULL"
     datetime creadaEn "DATETIME(3), NOT NULL, con valor por defecto"
   }
+  Material {
+    int idMaterial PK "INT, NOT NULL, con valor por defecto"
+    varchar descripcion "VARCHAR(191), NOT NULL"
+    int stock "INT, NOT NULL"
+  }
   Clase {
     int idClase PK "INT, NOT NULL, con valor por defecto"
     enum diaSemana "ENUM(LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO, DOMINGO), NOT NULL"

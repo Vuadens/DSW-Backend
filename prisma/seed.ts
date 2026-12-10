@@ -86,6 +86,14 @@ const seedDemo = async () => {
         }));
     }
 
+    await prisma.material.createMany({
+        data: [
+            {descripcion: 'Kettlebells', stock: 12},
+            {descripcion: 'Bandas elásticas', stock: 30},
+            {descripcion: 'Colchonetas', stock: 20},
+        ],
+    });
+
     // [nombre, apellido, dni, email, teléfono, cargo, franjas en las que trabaja de lunes a viernes]
     const datosProfesores = [
         ['Marcos', 'Benítez', '28450111', 'marcos.benitez@hadesgym.com', '1145218890', 'Coordinador y preparador físico', ['Mañana']],
