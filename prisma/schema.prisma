@@ -99,6 +99,12 @@ model Actividad {
   planes      Plan[]
 }
 
+model Material {
+  idMaterial  Int    @id @default(autoincrement())
+  descripcion String
+  stock       Int
+}
+
 
 // entidad 'Clase' con su dictado (dia y horario) en una sola tabla buscando
 //respetar la proposal, veo mejor esta solucion que el actual MD, habria que actualizarlo.

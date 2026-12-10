@@ -10,6 +10,7 @@ import {authRouter} from './auth.routes';
 import {usuarioRouter} from './usuario.routes';
 import {cuotaRouter} from './cuota.routes';
 import turnoRouter from './turno.routes';
+import {materialRouter} from './material.routes';
 import {optionalAuthenticate} from '../middlewares/auth.middleware';
 import {aplicarCambiosDePlan} from '../controllers/socio.controller';
 
@@ -28,3 +29,4 @@ apiRouter.use('/actividades', actividadRouter);
 apiRouter.use('/clases', claseRouter);
 apiRouter.use('/inscripciones', inscripcionRouter);
 apiRouter.use('/turnos', turnoRouter);
+apiRouter.use('/materiales', materialRouter);
